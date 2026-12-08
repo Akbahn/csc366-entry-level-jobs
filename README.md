@@ -180,7 +180,7 @@ Summary statistics and charts for each question: the most and least common skill
 | **Degrees** | About two-thirds of entry-level postings mentioned a degree, but only about **one-third clearly required one**. 14% accepted equivalent experience. |
 | **Pay** | The median entry-level salary was **\$90,000**, ranging from \$70,000 in Illinois to \$100,000 in California. Remote jobs had a higher median than on-site jobs (\$95,000 vs. \$87,200), but only 59 remote postings listed a salary. |
 | **Skills and pay** | Postings mentioning Python, machine learning, or Java had higher median salaries. SQL was the only skill linked to lower pay. |
-| **Startups** | Startups on Hacker News leaned toward React, TypeScript, Postgres, and AI agents. Over two years, AI agent tools grew the fastest, while React, machine learning, and AWS made up a smaller share of skills mentioned. |
+| **Startups** | On Hacker News, AI agent tools grew the fastest over two years, while React, machine learning, and AWS made up a smaller share of skills mentioned. |
 
 ## What This Means
 
@@ -194,7 +194,15 @@ Another thing we found is that **entry-level doesn't always mean no experience**
 ![Years of experience asked for in entry-level postings](images/years-of-experience.png)
 
 
-We also found that **not every job requires a college degree**. About two-thirds of entry-level postings mentioned a degree, but only about one-third actually required one. Some employers also accepted work experience instead of a degree. 
+We also found that **not every job requires a college degree**. About two-thirds of entry-level postings (66.2%) referred to a degree in some way, but only about one-third (34.9%) clearly required one. Some employers (14.2%) also accepted equivalent work experience instead of a degree. Startups were even less focused on degrees: only 2.2% of Hacker News posts referred to a degree at all.
+
+| Degree status | Postings | Percent |
+|---|---|---|
+| Required | 303 | 34.9% |
+| Preferred | 98 | 11.3% |
+| Pursuing (for students) | 35 | 4.0% |
+| Mentioned (unclear if required) | 138 | 15.9% |
+| Not mentioned | 293 | 33.8% |
 
 
 **Location made a big difference in salary**, with some areas paying tens of thousands of dollars more than others. However, remote and on-site jobs had similar salaries, so we didn't find much of a pay difference between the two.
@@ -202,7 +210,8 @@ We also found that **not every job requires a college degree**. About two-thirds
 ![Remote vs. on-site median salary](images/remote-vs-onsite.png)
 
 
-The type of company also made a difference in what skills employers wanted. Startups on Hacker News mentioned **React, TypeScript, and Postgres** more often, while entry-level jobs from Google Jobs focused more on **Java, C++, and Agile**. This suggests that students should consider what kind of company they want to work for when deciding which skills to learn. We also noticed that some languages, like PHP, MATLAB, and Kotlin, were rarely mentioned in entry-level postings, even though they are used or taught elsewhere. Just because a language is popular doesn't necessarily mean a lot of entry-level jobs are asking for it.
+We also noticed that some skills were rarely mentioned in entry-level postings. Among the 38 skills we tracked, Ruby (2.3%), Terraform (2.1%), and MCP (1.3%) were the least common. Some languages were so rare that they fell below our 5% cutoff for tracking, such as PHP (1.8%), Kotlin (1.7%), and MATLAB (0.6%), even though they are used or taught elsewhere. Kotlin's low number is partly because our searches used general software titles, which missed most mobile jobs.
+
 
 ![10 least common tracked skills](images/least-common-skills.png)
 
