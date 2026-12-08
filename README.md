@@ -194,7 +194,12 @@ Another thing we found is that **entry-level doesn't always mean no experience**
 ![Years of experience asked for in entry-level postings](images/years-of-experience.png)
 
 
-We also found that **not every job requires a college degree**. About two-thirds of entry-level postings mentioned a degree, but only about one-third actually required one. Some employers also accepted work experience instead of a degree. **Location made a big difference in salary**, with some areas paying tens of thousands of dollars more than others. However, remote and on-site jobs had similar salaries, so we didn't find much of a pay difference between the two.
+We also found that **not every job requires a college degree**. About two-thirds of entry-level postings mentioned a degree, but only about one-third actually required one. Some employers also accepted work experience instead of a degree. 
+
+
+**Location made a big difference in salary**, with some areas paying tens of thousands of dollars more than others. However, remote and on-site jobs had similar salaries, so we didn't find much of a pay difference between the two.
+
+![Remote vs. on-site median salary](images/remote-vs-onsite.png)
 
 
 The type of company also made a difference in what skills employers wanted. Startups on Hacker News mentioned **React, TypeScript, and Postgres** more often, while entry-level jobs from Google Jobs focused more on **Java, C++, and Agile**. This suggests that students should consider what kind of company they want to work for when deciding which skills to learn. We also noticed that some languages, like PHP, MATLAB, and Kotlin, were rarely mentioned in entry-level postings, even though they are used or taught elsewhere. Just because a language is popular doesn't necessarily mean a lot of entry-level jobs are asking for it.
@@ -223,7 +228,7 @@ Lastly, **AI tools are becoming more common**, especially in startup postings. O
 
 - **A salary of \$243.8 million.** One Hacker News post listed a salary as "\$178.5k - \$243,800". Our code mistakenly applied the "k" to both numbers, turning \$243,800 into \$243.8 million. We fixed this by only applying "k" to numbers under 1,000. We also added a check that marks any salary over \$1 million as unclear.
 - **The same jobs being posted multiple times.** Some companies posted the same jobs in different monthly Hacker News threads. We found 1,923 duplicate posts. Instead of deleting them, we added an `is_duplicate` column to identify them and excluded them from our analysis.
-- **How we defined entry-level jobs.** At first, we used our `is_entry_level` column to identify entry-level jobs, but this column also considered years of experience. This created a problem when we tried to find out how much experience entry-level jobs required, since we were using experience to define them in the first place. To avoid this, we used job titles (`seniority == "Entry"`) instead. We found that 38% of these jobs still asked for at least 2 years of experience.
+* **How we defined entry-level jobs.** At first, we planned to use our `is_entry_level` column, but that column labels a job as entry-level if it asks for 2 years of experience or less. That would have been a problem, since one of our questions was how much experience entry-level jobs ask for. Using this column would have partly decided the answer before we looked at the data. To avoid this, we used the job title instead (`seniority == "Entry"`), so a job counted as entry-level only if its title said so, like "Junior Developer" or "Software Engineer I." With this definition, 38% of the entry-level jobs that stated years of experience asked for at least 2.
 - **Job postings getting longer over time.** We noticed that Hacker News posts mentioned more skills over time, increasing from an average of 2.35 skills per post to 3.03. This made it seem like almost every skill was becoming more popular. To get a better comparison, we looked at each skill's percentage of all skill mentions instead. This showed that some skills, like React, machine learning, and AWS, were actually becoming less common relative to other skills.
 - **Two columns giving different results for degrees.** We originally had two columns, `needs_degree` and `degree_status`, that used different rules to identify degree requirements. Because of this, they sometimes gave different results for the same job. We fixed this by making `needs_degree` only identify jobs that clearly required a degree and adding `mentions_degree` to track any mention of a degree.
 ---
