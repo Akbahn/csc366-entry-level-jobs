@@ -13,6 +13,19 @@ This project looks at real job postings to answer one question for computer scie
 2. Do "entry-level" postings really ask for 2 or more years of experience?
 3. How does salary vary by location and remote status?
 4. Are specific skills associated with higher pay?
+   
+---
+## Table of Contents
+
+1. [Data Sources](#data-sources)
+2. [Repository Structure](#repository-structure)
+3. [Process](#process)
+4. [Key Findings](#key-findings)
+5. [What This Means](#what-this-means)
+6. [Limitations](#limitations)
+7. [Problems We Ran Into](#problems-we-ran-into)
+8. [How to Run](#how-to-run)
+9. [AI Use](#ai-use)
 
 ---
 
@@ -63,17 +76,88 @@ Every notebook is fully annotated: each step has a short explanation of what was
 
 Google Jobs stores most of its useful information (salary, job type, remote status, posting age) as a list of tags. These tags were split into their own columns. Salary text such as "63.9K–97.8K a year" or "15–18 an hour" was converted into numbers and then into yearly pay. Locations were standardized to state, using each job's own location rather than the city that was searched, since Google returned about 30% of jobs from outside the searched city. Senior titles, duplicate listings, and salary outliers were flagged.
 
+<details>
+<summary><b>Show example</b></summary>
+
+**Before:** Google's tags for one job, all in one list
+
+["6 days ago", "105K–120K a year", "Full-time", ...]
+
+
+**After:** each tag becomes its own column
+
+| days_posted_ago | salary_text | salary_min_yearly | salary_max_yearly | job_type |
+|---|---|---|---|---|
+| 6 | 105K–120K a year | 105000 | 120000 | Full-time |
+
+Hourly pay was converted to yearly pay (× 2,080 hours), so `"15–18 an hour"` became 31,200 to 37,440 per year.
+
+</details>
+
 ### Step 2: Cleaning the Hacker News data → [`HN_Data_Cleaning.ipynb`](notebooks/HN_Data_Cleaning.ipynb)
 
 Each Hacker News post is a single block of HTML text with no structured fields, so it needed more work. HTML was removed, the first line of each post was used to find the company, and keyword searches were used to find job type, remote status, seniority, and whether the job is in the US. Salaries were only taken from dollar ranges, so that funding amounts like "\$20M raised" were not mistaken for pay. Comments that were not job posts and monthly reposts of the same ad were flagged.
+
+<details>
+<summary><b>Show example</b></summary>
+
+**Before:** the start of one post, with HTML codes still in the text: Sidekick Labs | Senior SWE, R&D Engineer, ...<p>...
+
+**After:** The header line is split into columns, the HTML is cleaned up, and the post is flagged as senior
+
+| company_name | header | is_senior |
+|---|---|---|
+| Sidekick Labs | Sidekick Labs \| Senior SWE, R&D Engineer, ... | True |
+
+Comments that were not job posts were also flagged. For example, `"there used to be 800+ posts here :("` was marked `is_job_post = False`.
+
+</details>
 
 ### Step 3: Combining the datasets → [`Combine_Data.ipynb`](notebooks/Combine_Data.ipynb)
 
 Both cleaned files were built with the same column names, so they could be stacked into one table of 9,437 rows. A `keep_for_analysis` column marks the 6,866 unique, real job postings used in the analysis.
 
+<details>
+<summary><b>Show example</b></summary>
+
+| File | Rows | `source` column | Kept for analysis |
+|---|---|---|---|
+| `serp_clean.csv` | 1,811 | serpapi | 1,232 |
+| `hn_clean.csv` | 7,626 | hackernews | 5,634 |
+| **`jobs_combined.csv`** | **9,437** | both | **6,866** |
+
+A row is kept for analysis if it is not a duplicate and is a real job post.
+
+</details>
+
 ### Step 4: Extracting skills and requirements → [`Feature_Extraction.ipynb`](notebooks/Feature_Extraction.ipynb)
 
 Each job description was searched for 38 skills (Python, Java, SQL, AWS, and so on), years of experience required, degree requirements (required, preferred, or not mentioned), and seniority (entry, senior, mixed, or unspecified). Additional salaries written in the job descriptions were also found. The final dataset is `jobs_features.csv`.
+
+<details>
+<summary><b>Show example</b></summary>
+
+**Before:** a line from a job description
+
+Experience with Python, C/C++, and AWS. Series C startup.
+
+
+**After:** the skills found, each with its own True/False column
+
+| skills | has_python | has_cpp | has_aws | has_c |
+|---|---|---|---|---|
+| Python, C++, AWS, C | True | True | True | True |
+
+"C" was only counted when it appeared next to other languages (like "C/C++"), so "Series C" was not counted as the C language.
+
+Years of experience and degree status were found the same way:
+
+| Text in description | New column |
+|---|---|
+| "3-5 years of professional experience" | `years_required = 3` (the lowest number in the range) |
+| "Bachelor's degree required" | `degree_status = Required` |
+
+</details>
 
 ### Step 5: Analysis and visualization → [`Data_Visualization.ipynb`](notebooks/Data_Visualization.ipynb)
 
@@ -94,7 +178,7 @@ Summary statistics and charts for each question: the most and least common skill
 | **Skills** | Python (50.5%) and Java (47.9%) were by far the most common skills, each appearing in about half of entry-level postings. |
 | **Experience** | Only about 1 in 4 entry-level postings stated a number of years. Of those, **38% asked for 2+ years** and 18% asked for 3+. |
 | **Degrees** | About two-thirds of entry-level postings mentioned a degree, but only about **one-third clearly required one**. 14% accepted equivalent experience. |
-| **Pay** | The median entry-level salary was **\$90,000**, ranging from \$70,000 in Illinois to \$100,000 in California. Remote and on-site jobs paid about the same. |
+| **Pay** | The median entry-level salary was **\$90,000**, ranging from \$70,000 in Illinois to \$100,000 in California. Remote jobs had a higher median than on-site jobs (\$95,000 vs. \$87,200), but only 59 remote postings listed a salary. |
 | **Skills and pay** | Postings mentioning Python, machine learning, or Java had higher median salaries. SQL was the only skill linked to lower pay. |
 | **Startups** | Startups on Hacker News leaned toward React, TypeScript, Postgres, and AI agents. Over two years, AI agent tools grew the fastest, while React, machine learning, and AWS made up a smaller share of skills mentioned. |
 
